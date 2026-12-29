@@ -62,7 +62,9 @@ def ask(predictor, p, rng):
 def main(predictor):
     pairs = [json.loads(l) for l in Path("data/pairs.jsonl").read_text().splitlines()]
     out = Path("results") / (re.sub(r"[^A-Za-z0-9.-]+", "_", predictor) + ".jsonl")
-    done = {json.loads(l)["id"] for l in out.read_text().splitlines()} if out.exists() else set()
+    # a blank or unreadable answer is retried on the next run; score.py keeps the latest answer per pair
+    rows = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
+    done = {r["id"] for r in rows if r["pick"] in ("A", "B")}
     rng = random.Random(7)
     with out.open("a") as f:
         for i, p in enumerate(pairs):
