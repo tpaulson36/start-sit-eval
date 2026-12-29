@@ -2,7 +2,7 @@
 
 A small, reproducible evaluation harness. It asks a language model the question every fantasy manager asks on Sunday morning, "start A or B?", and scores the answer against who actually scored more.
 
-**BLUF:** on 192 close calls from the 2026 season, nothing beat a coin flip. The public projections picked right 48% of the time. Two models given the same projections, a local 12B and Claude Haiku, copied them on every call they answered. Close calls are close for a reason, and the eval proves the models were echoing their input, not reasoning.
+**BLUF:** on 192 close calls from the 2026 season, nothing beat a coin flip. The public projections picked right 48% of the time. Given the same projections, a local 12B model and Claude Haiku copied them on every call. Claude Sonnet pushed back on 43 calls and was right on 22: a coin flip with better reasons. The best score, Sonnet with the projections hidden, was 52%, inside the noise.
 
 ## What it measures
 
@@ -17,27 +17,30 @@ See [RESULTS.md](RESULTS.md).
 
 | Predictor | Right call | 95% CI | Avg pts of the starter | QB | RB | WR | TE | Unparsed |
 |---|---|---|---|---|---|---|---|---|
+| litellm-blind_claude-sonnet-5-6 | **52.1%** | 45%–59% | 12.52 | 30/48 | 19/48 | 27/48 | 24/48 | 0 |
 | coin | **49.5%** | 42%–56% | 12.28 | 19/48 | 23/48 | 26/48 | 27/48 | 0 |
+| litellm_claude-sonnet-5-6 | **49.0%** | 42%–56% | 12.39 | 25/48 | 21/48 | 25/48 | 23/48 | 0 |
 | projection | **48.4%** | 41%–55% | 12.17 | 22/48 | 27/48 | 20/48 | 24/48 | 0 |
+| litellm_claude-haiku-5-5 | **48.4%** | 41%–55% | 12.17 | 22/48 | 27/48 | 20/48 | 24/48 | 0 |
 | ollama_gemma4_12b-it-qat | **47.9%** | 41%–55% | 12.09 | 21/48 | 27/48 | 20/48 | 24/48 | 0 |
 | ollama-blind_gemma4_12b-it-qat | **46.9%** | 40%–54% | 12.36 | 32/48 | 15/48 | 21/48 | 22/48 | 0 |
-| litellm_claude-haiku-5-5 | **46.4%** | 39%–53% | 11.98 | 19/48 | 26/48 | 20/48 | 24/48 | 13 |
 
 ## What it shows
 
 1. **Close calls are coin flips.** When two projections sit within 1.5 points, the higher one wins 48% of the time. The projection carries no signal at that range.
-2. **Shown the numbers, both models copy them.** With projections in the prompt, the local model picked the higher one on 191 of 192 calls and Haiku on all 179 it answered. A bigger, paid model did not change the behaviour. It added cost and a confident tone, not judgment. Anchoring like this is invisible in a demo and obvious in an eval.
-3. **Blind, it thinks for itself and is still a coin flip.** Without projections it disagreed with them on 93 calls and landed at 47%. It also picked "A" 58% of the time. That position bias only shows because the pairs were shuffled.
-4. **QB looks interesting, and isn't proven.** The blind model went 32 of 48 on quarterbacks. With 48 cases the margin is about ±14 points, so it's the next test, not a claim.
+2. **Shown the numbers, the smaller models copy them.** The local model picked the higher projection on 191 of 192 calls and Haiku on all 192. They added cost and a confident tone, not judgment. Anchoring like this is invisible in a demo and obvious in an eval.
+3. **Sonnet disagrees, and the disagreements are coin flips.** Shown the projections, Sonnet overrode them on 43 calls and got 22 right. It sounds like analysis. It performs like a coin.
+4. **Blind, the best score is still noise.** With projections hidden, Sonnet reached 52.1% (45–59%) and the local model 46.9%. Neither is distinguishable from a coin flip at this sample size. A score far above 50% would have been a warning sign that the model had seen the real results in training. Nothing came close.
+5. **Small patterns aren't findings.** The blind local model went 32 of 48 on quarterbacks and leaned toward option A on 58% of calls. With 48 cases the margin is about ±14 points, so these are the next tests, not claims.
 
-The useful result is the negative one. A start/sit assistant built on this model would look smart and perform like a coin.
+The useful result is the negative one. A start/sit assistant built on any of these models would look smart and perform like a coin. A bigger model changed the explanation, not the outcome.
 
 ## Limits
 
 - **Close calls only.** Wide gaps, like a star against a backup, are easy and are left out on purpose. These numbers do not say projections are useless.
 - **192 decisions is a ±7-point margin.** Differences smaller than that are noise.
 - **Leakage.** A model trained after the season could already know the scores. Check any model's training cutoff before adding it. The blind run scoring at coin-flip level suggests this one didn't.
-- **Haiku returned 13 empty replies** even after a retry. They count as wrong calls (the lower scorer is "started"), which is why its hit rate sits a little under the projection it copied.
+- **Thinking models need room to answer.** With a 16-token cap, Sonnet returned blank replies on most calls and Haiku on 13; the cap is now 1,024 and blank answers are retried. Every model in the table answered all 192.
 - **Projections are Sleeper's public weekly numbers,** pulled after the fact. They may differ slightly from what showed on game day.
 
 ## Run it
@@ -51,6 +54,7 @@ python3 run_eval.py projection
 python3 run_eval.py ollama:gemma4:12b-it-qat           # projections shown
 python3 run_eval.py ollama-blind:gemma4:12b-it-qat     # projections hidden
 LITELLM_KEY=... python3 run_eval.py litellm:claude-haiku-5-5   # any OpenAI-compatible endpoint
+LITELLM_KEY=... python3 run_eval.py litellm-blind:claude-sonnet-5-6
 python3 score.py                                       # writes RESULTS.md
 ```
 
