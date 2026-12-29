@@ -2,7 +2,7 @@
 
 A small, reproducible evaluation harness. It asks a language model the question every fantasy manager asks on Sunday morning, "start A or B?", and scores the answer against who actually scored more.
 
-**BLUF:** on 192 close calls from the 2026 season, nothing beat a coin flip. The public projections picked right 48% of the time. Given the same projections, a local 12B model and Claude Haiku copied them on every call. Claude Sonnet pushed back on 43 calls and was right on 22: a coin flip with better reasons. The best score, Sonnet with the projections hidden, was 52%, inside the noise.
+**BLUF:** on 192 close calls from the 2026 season, nothing beat a coin flip. The public projections picked right 48% of the time. Given the same projections, a local 12B model and Claude Haiku copied them on 191 and 192 of 192 calls. Claude Sonnet pushed back on 43 calls and was right on 22: a coin flip with better reasons. The best score, Sonnet with the projections hidden, was 52%, inside the noise.
 
 ## What it measures
 
