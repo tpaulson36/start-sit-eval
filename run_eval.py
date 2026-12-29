@@ -47,7 +47,7 @@ def ask(predictor, p, rng):
     elif kind == "litellm":  # any OpenAI-compatible proxy; the key comes from the environment
         for _ in range(2):  # an empty reply gets one retry, then counts as unparsed
             r = post(os.environ.get("LITELLM_URL", "http://localhost:4000") + "/v1/chat/completions",
-                     {"model": model, "temperature": 0, "max_tokens": 16,
+                     {"model": model, "temperature": 0, "max_tokens": 1024,  # room for a model that thinks before it answers
                       "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}]},
                      {"Authorization": "Bearer " + os.environ["LITELLM_KEY"]})
             text = r["choices"][0]["message"]["content"] or ""
