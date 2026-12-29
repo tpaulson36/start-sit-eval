@@ -60,6 +60,10 @@ python3 score.py                                       # writes RESULTS.md
 
 The `litellm:` provider talks to any OpenAI-compatible proxy. Keys are read from the environment and never written to disk.
 
+## More evals
+
+This harness is part of a small portfolio on how I test AI systems before I trust them, including a case study where an eval picked a winner and the live system proved it wrong: [github.com/tpaulson36/evals](https://github.com/tpaulson36/evals).
+
 ## Data
 
 All inputs are public: Sleeper's weekly projections and stat lines, fetched without a login. No fantasy league, rosters or league members are involved.
