@@ -45,11 +45,14 @@ def ask(predictor, p, rng):
                   "think": False, "options": {"temperature": 0}})
         text = r["response"]
     elif kind == "litellm":  # any OpenAI-compatible proxy; the key comes from the environment
-        r = post(os.environ.get("LITELLM_URL", "http://localhost:4000") + "/v1/chat/completions",
-                 {"model": model, "temperature": 0, "max_tokens": 5,
-                  "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}]},
-                 {"Authorization": "Bearer " + os.environ["LITELLM_KEY"]})
-        text = r["choices"][0]["message"]["content"]
+        for _ in range(2):  # an empty reply gets one retry, then counts as unparsed
+            r = post(os.environ.get("LITELLM_URL", "http://localhost:4000") + "/v1/chat/completions",
+                     {"model": model, "temperature": 0, "max_tokens": 5,
+                      "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}]},
+                     {"Authorization": "Bearer " + os.environ["LITELLM_KEY"]})
+            text = r["choices"][0]["message"]["content"] or ""
+            if text.strip():
+                break
     else:
         sys.exit(f"unknown predictor {predictor}")
     m = re.search(r"\b([AB])\b", text.strip().upper())
