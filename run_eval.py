@@ -9,7 +9,7 @@
 Keys are read from the environment only; nothing secret is written to disk.
 Answers are appended to results/<predictor>.jsonl, so an interrupted run resumes.
 """
-import json, os, random, re, sys, urllib.request
+import json, os, random, re, sys, urllib.error, urllib.request
 from pathlib import Path
 
 SYSTEM = ("You are a fantasy football analyst. PPR scoring. "
@@ -76,4 +76,9 @@ def main(predictor):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "projection")
+    try:
+        main(sys.argv[1] if len(sys.argv) > 1 else "projection")
+    except urllib.error.HTTPError as e:
+        sys.exit(f"{e.code} from the model endpoint" + (": check LITELLM_KEY" if e.code in (401, 403) else ""))
+    except KeyError as e:
+        sys.exit(f"missing environment variable {e}")
